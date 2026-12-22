@@ -1,0 +1,19 @@
+{{define "kwh"}}{{if .Known}}{{num .KWh}}{{else}}–{{end}}{{end}}
+
+{{define "cost"}}{{if .Known}}{{num .Cost}}{{else}}–{{end}}{{end}}
+
+{{define "quality"}}{{if not .Time}}{{else if not .Known}}{{badge "muted" "No readings"}}{{else if not .Complete}}{{badge "warn" "Gaps"}} <small>{{pct .Coverage}} covered</small>{{else if gt .SpreadShare 50.0}}{{badge "info" "Spread evenly"}}{{else}}{{badge "good" "Complete"}}{{end}}{{end}}
+
+{{define "matrix"}}{{$r := .R}}{{$cur := .Currency}}
+<div class="table-wrap"><table class="matrix"><thead><tr><th>Line or service</th>{{range $r.Columns}}<th class="num">{{.Label}}</th>{{end}}<th class="num">Total kWh</th><th class="num">Cost {{$cur}}</th><th class="num">Output</th><th class="num">kWh per unit</th><th>Readings</th></tr></thead><tbody>
+{{range $r.Lines}}<tr><td><a href="/load?source=l{{.LineID}}">{{.Label}}</a></td>{{range .Cells}}<td class="num">{{template "kwh" .}}{{if and .HasQty .Qty}}<small>{{num .PerUnit}} per unit</small>{{end}}</td>{{end}}<td class="num"><strong>{{template "kwh" .Total}}</strong></td><td class="num">{{template "cost" .Total}}</td><td class="num">{{if .Total.HasQty}}{{num .Total.Qty}} {{.Unit}}{{else}}–{{end}}</td><td class="num">{{if .Total.Qty}}{{num .Total.PerUnit}}{{else}}–{{end}}</td><td>{{template "quality" .Total}}</td></tr>{{end}}
+{{range $r.Shared}}<tr><td><a href="/load?source=m{{.MeterID}}">{{.Label}}</a> <small>shared</small></td>{{range .Cells}}<td class="num">{{template "kwh" .}}</td>{{end}}<td class="num"><strong>{{template "kwh" .Total}}</strong></td><td class="num">{{template "cost" .Total}}</td><td></td><td></td><td>{{template "quality" .Total}}</td></tr>{{end}}
+{{if $r.HasMain}}<tr class="total"><td>Main supply</td>{{range $r.Main.Cells}}<td class="num">{{template "kwh" .}}</td>{{end}}<td class="num">{{template "kwh" $r.Main.Total}}</td><td class="num">{{template "cost" $r.Main.Total}}</td><td></td><td></td><td>{{template "quality" $r.Main.Total}}</td></tr>
+<tr><td>Not metered</td>{{range $r.Columns}}<td></td>{{end}}<td class="num">{{num $r.Rest}}</td><td></td><td></td><td></td><td><small>main supply minus the rows above</small></td></tr>
+{{else}}<tr class="total"><td>All rows</td>{{range $r.Sub.Cells}}<td class="num">{{template "kwh" .}}</td>{{end}}<td class="num">{{template "kwh" $r.Sub.Total}}</td><td class="num">{{template "cost" $r.Sub.Total}}</td><td></td><td></td><td>{{template "quality" $r.Sub.Total}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+
+{{define "history"}}<section class="card"><h2>Changes</h2>{{range .}}<p class="entry"><small>{{datetime .CreatedAt}}, {{.Actor}}</small><br><strong>{{.Action}}</strong> {{.Detail}}</p>{{else}}<p class="empty">Nothing recorded.</p>{{end}}</section>{{end}}
+
+{{define "week"}}<div class="form-grid">{{input .F "start" "Start" "time" "required" "step=900"}}{{input .F "end" "End" "time" "required" "step=900"}}</div>
+<div class="days">{{range .Days}}{{checkbox $.F .Name .Label}}{{end}}</div>{{end}}

@@ -1,0 +1,23 @@
+{{define "content"}}
+{{$c := .D.Curve}}
+<div class="page-head"><h1>Load curve, {{$c.Day.Format "Monday 2 January 2006"}}</h1><div class="actions"><a class="button ghost" href="{{.D.Previous}}">Day before</a>{{if .D.Next}}<a class="button ghost" href="{{.D.Next}}">Day after</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "date" "Day" "date"}}{{choose .D.F "source" "Show" .D.Sources "required"}}{{input .D.F "compare" "Compare with" "date"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{if $c.Use.Known}}{{num $c.Use.KWh}}{{else}}–{{end}}</strong><span>kWh{{if .D.HasOther}}, compared day {{num .D.Other.Use.KWh}}{{end}}</span></div>
+<div class="stat"><strong>{{if $c.Use.Known}}{{num $c.Use.Cost}}{{else}}–{{end}}</strong><span>Cost, {{.D.Currency}}</span></div>
+<div class="stat"><strong>{{if $c.Count}}{{num $c.Peak}}{{else}}–{{end}}</strong><span>Highest 15 min, kW{{if and .D.HasOther .D.Other.Count}}, compared day {{num .D.Other.Peak}}{{end}}</span></div>
+<div class="stat"><strong>{{if $c.Count}}{{num $c.Low}}{{else}}–{{end}}</strong><span>Lowest 15 min, kW{{if and .D.HasOther .D.Other.Count}}, compared day {{num .D.Other.Low}}{{end}}</span></div>
+</div>
+{{if .D.Bars}}
+<div class="card chart"><svg viewBox="-70 -14 1040 310" role="img" aria-label="Load in kW for every quarter of an hour">
+{{range .D.Levels}}<line class="gridline" x1="0" x2="{{$.D.W}}" y1="{{.Pos}}" y2="{{.Pos}}"/><text class="axis" x="-8" y="{{.Pos}}" dy="4" text-anchor="end">{{.Label}}</text>{{end}}
+{{range .D.Bars}}<rect class="slot {{.Class}}" x="{{printf "%.2f" .X}}" y="{{printf "%.2f" .Y}}" width="{{printf "%.2f" .W}}" height="{{printf "%.2f" .H}}"><title>{{.Title}}</title></rect>{{end}}
+{{if .D.Compare}}<polyline class="other" points="{{.D.Compare}}"/>{{end}}
+<line class="base" x1="0" x2="{{.D.W}}" y1="{{.D.H}}" y2="{{.D.H}}"/>
+{{range .D.Hours}}<text class="axis" x="{{printf "%.1f" .Pos}}" y="{{$.D.H}}" dy="20">{{.Label}}</text>{{end}}
+</svg></div>
+<p class="legend"><span class="key slot"></span> Load in each quarter of an hour <span class="key spread"></span> Only the total is known, spread evenly{{if .D.HasOther}} <span class="key other"></span> {{.D.Other.Day.Format "Mon 2 Jan"}}{{end}}</p>
+<p class="hint">Load = kWh in a quarter of an hour ÷ 0.25 h. Highest and lowest use only quarters in which every meter was read closely enough. White means that there is no reading.</p>
+{{else}}<p class="card empty">No readings for this day.</p>{{end}}
+{{end}}

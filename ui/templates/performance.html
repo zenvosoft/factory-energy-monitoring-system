@@ -1,0 +1,36 @@
+{{define "content"}}
+{{$p := .D.P}}
+<div class="page-head"><h1>Energy per unit{{if $p.Line.ID}}, {{$p.Line.Label}}{{end}}</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">{{choose .D.F "line" "Line" .D.Lines "required"}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+{{if not $p.Line.ID}}<p class="card empty">Add a line first.</p>{{else}}
+<div class="stats">
+<div class="stat"><strong>{{if $p.Qty}}{{num $p.PerUnit}}{{else}}–{{end}}</strong><span>kWh per {{$p.Line.Unit}}</span></div>
+<div class="stat"><strong>{{if $p.Qty}}{{printf "%.4f" $p.CostPerUnit}}{{else}}–{{end}}</strong><span>{{.D.Currency}} per {{$p.Line.Unit}}</span></div>
+<div class="stat"><strong>{{len $p.Points}}</strong><span>Shifts compared{{if $p.Skipped}}, {{$p.Skipped}} left out because of gaps{{end}}</span></div>
+{{if $p.HasBase}}<div class="stat {{if ge $p.Saved 0.0}}good{{else}}bad{{end}}"><strong>{{num $p.Saved}}</strong><span>kWh saved against the baseline</span></div>{{end}}
+</div>
+{{if $p.Points}}<div class="grid two">
+<section class="card"><h2>Energy and output of each shift</h2><svg viewBox="-60 -10 530 300" role="img" aria-label="Energy against output">
+<line class="base" x1="0" y1="{{.D.H}}" x2="{{.D.W}}" y2="{{.D.H}}"/><line class="base" x1="0" y1="0" x2="0" y2="{{.D.H}}"/>
+{{if .D.HasLine}}<line class="fit" x1="{{index .D.Line 0}}" y1="{{printf "%.1f" (index .D.Line 1)}}" x2="{{index .D.Line 2}}" y2="{{printf "%.1f" (index .D.Line 3)}}"/>{{end}}
+{{range .D.Dots}}<circle class="dot" cx="{{printf "%.1f" .X}}" cy="{{printf "%.1f" .Y}}" r="5"><title>{{.Title}}</title></circle>{{end}}
+<text class="axis" x="-6" y="8" text-anchor="end">{{num .D.TopKWh}}</text><text class="axis" x="-6" y="{{.D.H}}" text-anchor="end">0 kWh</text>
+<text class="axis" x="{{.D.W}}" y="{{.D.H}}" dy="20" text-anchor="end">{{num .D.TopQty}} {{$p.Line.Unit}}</text></svg>
+<p class="hint">One point is one shift.{{if .D.HasLine}} The line is the baseline.{{end}}</p></section>
+<section class="card">{{if $p.HasBase}}<h2>Running total against the baseline</h2><svg viewBox="-60 -10 530 300" role="img" aria-label="Running total of the difference to the baseline">
+<line class="base" x1="0" y1="{{.D.SumZero}}" x2="{{.D.W}}" y2="{{.D.SumZero}}"/><polyline class="sum" points="{{.D.Sum}}"/>
+<text class="axis" x="-6" y="8" text-anchor="end">+{{num .D.SumTop}}</text><text class="axis" x="-6" y="{{.D.SumZero}}" dy="4" text-anchor="end">0 kWh</text><text class="axis" x="-6" y="{{.D.H}}" text-anchor="end">−{{num .D.SumTop}}</text></svg>
+<p class="hint">Running total of measured − expected kWh. It falls while the line needs less than the baseline. A bend shows when something changed.</p>
+{{else}}<h2>Baseline</h2><p>There is no baseline for this line yet. Choose a normal period, look at the points, then save it as the baseline.</p>{{end}}</section>
+</div>{{end}}
+<section class="card"><h2>Baseline</h2>
+{{if $p.HasBase}}<p><strong>Expected kWh = {{num $p.Baseline.Base}} + {{printf "%.4g" $p.Baseline.Slope}} × output in {{$p.Line.Unit}}</strong></p>
+<p class="hint">From {{$p.Baseline.Points}} shifts, {{$p.Baseline.From}} to {{$p.Baseline.To}}, saved by {{$p.Baseline.By}}. r² = {{printf "%.2f" $p.Baseline.R2}}: the share of the ups and downs that the output explains. {{if lt $p.Baseline.R2 0.5}}Below 0.5 the baseline is weak: something else than the output decides the energy.{{end}} The first number is what a shift needs without any output.</p>{{end}}
+{{if can $ "supervisor"}}<form method="post" action="/lines/{{$p.Line.ID}}/baseline" data-confirm="Use the shifts from {{.D.F.Get "from"}} to {{.D.F.Get "to"}} as the new baseline?">{{csrf $}}<input type="hidden" name="from" value="{{.D.F.Get "from"}}"><input type="hidden" name="to" value="{{.D.F.Get "to"}}"><button class="ghost" type="submit">Use this period as {{if $p.HasBase}}new {{end}}baseline</button></form>{{end}}</section>
+<div class="table-wrap"><table><thead><tr><th>Day</th><th>Shift</th><th class="num">Output {{$p.Line.Unit}}</th><th class="num">kWh</th><th class="num">kWh per unit</th>{{if $p.HasBase}}<th class="num">Expected kWh</th><th class="num">Difference</th><th class="num">Running total</th>{{end}}</tr></thead><tbody>
+{{range .D.Shown}}<tr><td>{{.Day}}</td><td>{{.Shift}}</td><td class="num">{{num .Qty}}</td><td class="num">{{num .KWh}}</td><td class="num">{{if .Qty}}{{num .PerUnit}}{{else}}–{{end}}</td>{{if $p.HasBase}}<td class="num">{{num .Expected}}</td><td class="num">{{num .Diff}}</td><td class="num">{{num .Sum}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="8" class="empty">No finished shift in this period has both output and complete readings.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Only finished shifts with output and with readings for at least 98% of the time are compared.</p>{{end}}
+{{end}}

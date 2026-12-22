@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Lines</h1>{{if can $ "supervisor"}}<a class="button" href="/lines/new">Add line</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Line</th><th>Output in</th><th class="num">Meters</th><th class="num">Accepted outside shifts, kW</th><th>In use</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Label}}</td><td>{{.Unit}}</td><td class="num">{{.Meters}}</td><td class="num">{{if .StandbyKW}}{{num .StandbyKW}}{{else}}not watched{{end}}</td><td>{{if .Active}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}}{{end}}</td><td><a href="/load?source=l{{.ID}}">Load curve</a> · <a href="/performance?line={{.ID}}">Energy per unit</a>{{if can $ "supervisor"}} · <a href="/lines/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No lines found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

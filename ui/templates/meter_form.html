@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/meters/{{.D.ID}}{{else}}/meters{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code, used by the API and files" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}
+{{choose .D.F "kind" "Measures" .D.Kinds "required"}}{{choose .D.F "line_id" "Line, only for the kind line" .D.Lines}}{{choose .D.F "type" "Reports" .D.Types "required"}}</div>
+<fieldset><legend>Register</legend><div class="form-grid">{{input .D.F "factor" "Factor: kWh for one step" "number" "min=0" "step=any"}}{{input .D.F "rollover" "Starts again at (empty: never)" "number" "min=0" "step=any" "placeholder=1000000"}}</div>
+<p class="hint">With current transformers the factor is often their ratio, for example 200/5 = 40. Some meters already include it. {{if .D.ID}}A new factor here corrects all readings since the last meter change. If the meter or its transformers were replaced, use “Meter change” instead.{{end}} A register with six digits before the point starts again at 1000000.</p></fieldset>
+<div class="form-grid">{{input .D.F "max_kw" "Highest possible load, kW" "number" "required" "min=0" "step=any"}}{{input .D.F "silence_min" "Warn after minutes without a reading (0: never)" "number" "min=0" "max=100000"}}</div>
+<p class="hint">Use the fuse or breaker of the supply for the highest load: volts × amps × 1.73 ÷ 1000 for three phases. Readings that would need more are refused, which catches most typing errors.</p>
+{{checkbox .D.F "active" "In use"}}
+<button type="submit">Save</button></form>
+{{end}}

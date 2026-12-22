@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Shift output</h1>
+{{if can $ "operator"}}<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "day" "Factory day" "date" "required"}}{{choose .D.F "line_id" "Line" .D.Lines "required"}}{{choose .D.F "shift_id" "Shift" .D.Shifts "required"}}{{input .D.F "qty" "Good output" "number" "required" "min=0" "step=any"}}</div>
+<button type="submit">Save</button><p class="hint">Use the day on which the shift started. A second entry for the same line, day and shift replaces the first one. Enter 0 when the line did not produce.</p></form>{{end}}
+<form method="get" class="filters">{{input .D.Q "from" "From" "date"}}{{input .D.Q "to" "To (included)" "date"}}{{choose .D.Q "line" "Line" .D.All}}<button type="submit">Show</button></form>{{formerror .D.Q}}
+<div class="table-wrap"><table><thead><tr><th>Day</th><th>Shift</th><th>Line</th><th class="num">Output</th><th>Entered by</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Day}}</td><td>{{.Shift.Name}}</td><td>{{.Line.Label}}</td><td class="num">{{num .Qty}} {{.Line.Unit}}</td><td>{{.By}}, {{datetime .UpdatedAt}}</td><td>{{if can $ "operator"}}<form method="post" action="/output/{{.ID}}/delete" data-confirm="Delete this output?">{{csrf $}}<button class="ghost small" type="submit">Delete</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No output in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

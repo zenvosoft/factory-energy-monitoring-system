@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$m := .D.M}}
+<div class="page-head"><h1>{{$m.Label}}</h1><div class="actions"><a class="button ghost" href="/load?source=m{{$m.ID}}">Load curve</a>{{if can $ "supervisor"}}{{if and $m.Active (eq $m.Type "register")}}<a class="button ghost" href="/meters/{{$m.ID}}/replace">Meter change</a>{{end}}<a class="button ghost" href="/meters/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="grid two"><section class="card"><dl class="facts">
+<dt>State</dt><dd>{{template "mbadge" $m}}</dd><dt>Measures</dt><dd>{{$m.KindText}}{{if $m.Line}} {{$m.Line}}{{end}}</dd>
+<dt>Reports</dt><dd>{{if eq $m.Type "register"}}Register that counts up{{else}}Energy of intervals{{end}}</dd>
+{{if eq $m.Type "register"}}<dt>Factor</dt><dd>{{num $m.Factor}} kWh for one step</dd><dt>Starts again at</dt><dd>{{if $m.Rollover}}{{num $m.Rollover}}{{else}}never{{end}}</dd>{{end}}
+<dt>Highest possible load</dt><dd>{{num $m.MaxKW}} kW</dd><dt>Signal expected</dt><dd>{{if $m.SilenceMin}}every {{$m.SilenceMin}} min at least{{else}}not watched{{end}}</dd>
+<dt>Last reading</dt><dd>{{if $m.Has}}{{if eq $m.Type "register"}}{{num $m.Last.V}}, {{end}}{{datetime $m.Last.At}}{{else}}none{{end}}</dd><dt>Load now</dt><dd>{{if $m.HasKW}}{{num $m.KW}} kW{{else}}–{{end}}</dd></dl></section>
+{{template "history" .D.History}}</div>
+<h2>Readings of the last 20 days</h2>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th class="num">Reading</th><th class="num">kWh since the last</th><th class="num">Mean kW</th><th>From</th>{{if can $ "supervisor"}}<th>Wrong reading</th>{{end}}</tr></thead><tbody>
+{{range .D.Rows}}<tr><td class="time">{{datetime .At}}</td><td class="num">{{if eq $m.Type "register"}}{{num .V}}{{else}}–{{end}}{{if .R}} {{badge "info" "Started again"}}{{end}}</td>{{if .Hours}}<td class="num">{{num .KWh}}</td><td class="num">{{num .KW}}</td>{{else}}<td colspan="2" class="num hint">first reading</td>{{end}}<td>{{if .By}}{{.By}}{{if .Note}}, {{.Note}}{{end}}{{else}}API{{end}}</td>
+{{if can $ "supervisor"}}<td><form method="post" action="/meters/{{$m.ID}}/reading/delete" class="inline" data-confirm="Delete this reading?">{{csrf $}}<input type="hidden" name="t" value="{{.T}}"><input name="reason" required maxlength="200" placeholder="Reason" aria-label="Reason"><button class="ghost small" type="submit">Delete</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="6" class="empty">No readings in the last 20 days.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

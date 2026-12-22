@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Shifts</h1><a class="button" href="/shifts/new">Add shift</a></div>
+<div class="table-wrap"><table><thead><tr><th>Shift</th><th>Time</th><th>Starts on</th><th>First day</th><th>Last day</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Name}}{{if and .Until (lt .Until $.D.Today)}} {{badge "muted" "Ended"}}{{end}}</td><td>{{.Hours}}</td><td>{{.DayText}}</td><td>{{or .From "always"}}</td><td>{{or .Until "no end"}}</td><td><a href="/shifts/{{.ID}}/edit">Edit</a></td></tr>
+{{else}}<tr><td colspan="6" class="empty">No shifts yet. All energy counts as used outside shifts.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Reports use these times for past days too. When the shift pattern changes, enter a last day for the old shift and add a new one that starts the day after. Then older reports stay correct.</p>
+{{end}}

@@ -1,0 +1,1 @@
+{{define "mbadge"}}{{if not .Active}}{{badge "muted" "Not in use"}}{{else if .Silent}}{{badge "bad" "No signal"}}{{else if .Has}}{{badge "good" "OK"}}{{else}}{{badge "warn" "Not read yet"}}{{end}}{{end}}

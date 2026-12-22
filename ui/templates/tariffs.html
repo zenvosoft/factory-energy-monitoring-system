@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Tariffs</h1><a class="button" href="/tariffs/new">Add tariff</a></div>
+<div class="table-wrap"><table><thead><tr><th>Tariff</th><th>First day</th><th class="num">{{.D.Currency}} per kWh</th><th>Special price times</th><th class="num">{{.D.Currency}} per kW and month</th><th class="num">kg CO₂ per kWh</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/tariffs/{{.ID}}">{{.Name}}</a></td><td>{{.From}}</td><td class="num">{{printf "%.4f" .Price}}</td><td>{{range .Bands}}{{.Name}} {{.Hours}}, {{.DayText}}: {{printf "%.4f" .Price}}<br>{{else}}none{{end}}</td><td class="num">{{num .PeakPrice}}</td><td class="num">{{printf "%.3f" .CO2}}</td><td>{{if .Current}}{{badge "good" "In force"}}{{else if .Past}}{{badge "muted" "Past"}}{{else}}{{badge "info" "Coming"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No tariff yet. Reports show energy without cost.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">A tariff is in force from its first day until the next one starts. Add a new tariff when prices change, so that past reports keep the old prices.</p>
+{{end}}

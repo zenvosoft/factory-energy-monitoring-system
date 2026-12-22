@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Meter readings</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/readings/round">Enter readings</a>{{end}}{{if can $ "supervisor"}}<a class="button ghost" href="/readings/import">Import</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "meter" "Meter" .D.Meters}}{{checkbox .D.F "hand" "Entered by people"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="table-wrap"><table><thead><tr><th>Meter</th><th>Time</th><th class="num">Reading</th><th class="num">kWh since the last</th><th class="num">Mean kW</th><th>From</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/meters/{{.Meter.ID}}">{{.Meter.Label}}</a></td><td class="time">{{datetime .At}}</td><td class="num">{{if eq .Meter.Type "register"}}{{num .V}}{{else}}–{{end}}</td>{{if .Hours}}<td class="num">{{num .KWh}}</td><td class="num">{{num .KW}}</td>{{else}}<td colspan="2" class="num hint">first reading</td>{{end}}<td>{{if .By}}{{.By}}{{if .Note}}, {{.Note}}{{end}}{{else}}API{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No readings in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

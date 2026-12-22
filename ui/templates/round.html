@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>Enter readings</h1><a href="/readings">Back</a></div>
+<form method="post" class="card narrow left wide">{{csrf $}}{{formerror .D.F}}
+{{if .D.Meters}}
+{{input .D.F "at" "Time of the readings" "datetime-local" "required"}}
+{{range .D.Meters}}<div class="round">{{input $.D.F (print "r_" .ID) .Label "number" "min=0" "step=any" "inputmode=decimal"}}<small>{{if .Has}}Last: {{num .Last.V}} on {{datetime .Last.At}}{{else}}No reading yet. The first one only sets the start.{{end}}{{if .Line}}, line {{.Line}}{{end}}</small></div>{{end}}
+{{input .D.F "note" "Note" "text" "maxlength=200"}}
+<button type="submit">Save all</button>
+<p class="hint">Copy the number that the register shows, without the factor. Leave a field empty if you did not read the meter. If one number is wrong, nothing is saved and you can correct it. Read the meters when a shift starts or ends: then the split between shifts is exact.</p>
+{{else}}<p class="empty">There is no meter with a register yet.</p>{{end}}
+</form>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/measures/{{.D.ID}}{{else}}/measures{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "title" "What will be done" "text" "required" "maxlength=120" "placeholder=Close the air supply of line 2 after the last shift"}}
+<div class="form-grid">{{choose .D.F "line_id" "Line (empty: whole site)" .D.Lines}}{{input .D.F "owner" "Responsible" "text" "maxlength=80"}}{{input .D.F "due" "Finish by" "date"}}
+{{input .D.F "save_kwh" "Expected saving, kWh a year" "number" "required" "min=0" "step=any"}}{{input .D.F "cost" (print "Cost, " .D.Currency) "number" "min=0" "step=any"}}</div>
+{{textarea .D.F "note" "Note and calculation" "maxlength=2000"}}
+<button type="submit">Save</button></form>
+{{end}}

@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$m := .D.M}}
+<div class="page-head"><h1>{{$m.Title}}</h1><div class="actions">{{if and (can $ "supervisor") (ne $m.State "checked") (ne $m.State "rejected")}}<a class="button ghost" href="/measures/{{$m.ID}}/edit">Edit</a>{{end}}<a href="/measures">Back</a></div></div>
+<div class="grid two"><section class="card"><dl class="facts">
+<dt>State</dt><dd>{{template "mstate" $m}}{{if $m.Late}} {{badge "bad" "Late"}}{{end}}</dd>
+<dt>Line</dt><dd>{{if $m.Line}}{{$m.Line}}{{else}}Whole site{{end}}</dd>
+<dt>Responsible</dt><dd>{{or $m.Owner "–"}}</dd><dt>Finish by</dt><dd>{{or $m.Due "–"}}</dd>
+<dt>Expected saving</dt><dd>{{num $m.SaveKWh}} kWh a year</dd>
+{{if eq $m.State "checked"}}<dt>Measured saving</dt><dd><strong>{{num $m.Measured}} kWh a year</strong>, {{$m.Method}}</dd>{{end}}
+<dt>Value</dt><dd>{{num $m.Value}} {{.D.Currency}} a year</dd><dt>Cost</dt><dd>{{num $m.Cost}} {{.D.Currency}}</dd>
+<dt>Payback</dt><dd>{{if $m.Payback}}{{num $m.Payback}} years{{else}}–{{end}}</dd>
+{{if not $m.DoneAt.IsZero}}<dt>Carried out</dt><dd>{{date $m.DoneAt}}</dd>{{end}}
+</dl>{{if $m.Note}}<p class="note">{{$m.Note}}</p>{{end}}
+{{if and $m.LineID (not $m.DoneAt.IsZero)}}<p><a href="/performance?line={{$m.LineID}}">Compare the line with its baseline</a></p>{{end}}</section>
+{{if can $ "supervisor"}}<section class="card"><h2>Next step</h2>
+{{if index .D.Next "approved"}}<form method="post" action="/measures/{{$m.ID}}/move" class="step">{{csrf $}}<input type="hidden" name="state" value="approved"><button type="submit">{{if eq $m.State "done"}}Not finished after all{{else}}Approve{{end}}</button></form>{{end}}
+{{if index .D.Next "done"}}<form method="post" action="/measures/{{$m.ID}}/move" class="step">{{csrf $}}<input type="hidden" name="state" value="done"><button type="submit">{{if eq $m.State "checked"}}Measure the saving again{{else}}Carried out{{end}}</button></form>{{end}}
+{{if index .D.Next "idea"}}<form method="post" action="/measures/{{$m.ID}}/move" class="step">{{csrf $}}<input type="hidden" name="state" value="idea"><button type="submit">Reopen</button></form>{{end}}
+{{if index .D.Next "checked"}}<form method="post" action="/measures/{{$m.ID}}/move" class="step">{{csrf $}}<input type="hidden" name="state" value="checked">
+<div class="field"><label for="measured">Measured saving, kWh a year</label><input id="measured" name="measured" type="number" step="any" required></div>
+<div class="field"><label for="method">How it was measured</label><input id="method" name="text" maxlength="500" required></div><button type="submit">Record the saving</button></form>{{end}}
+{{if index .D.Next "rejected"}}<form method="post" action="/measures/{{$m.ID}}/move" class="step">{{csrf $}}<input type="hidden" name="state" value="rejected"><div class="field"><label for="why">Reason</label><input id="why" name="text" maxlength="500" required></div><button class="danger" type="submit">Reject</button></form>{{end}}
+</section>{{end}}
+{{template "history" .D.History}}</div>
+{{end}}

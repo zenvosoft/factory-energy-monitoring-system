@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/tariffs">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "name" "Name" "text" "required" "maxlength=60" "placeholder=Contract 2027"}}{{input .D.F "from" "First day" "date" "required"}}
+{{input .D.F "price" (print "Price per kWh, " .D.Currency) "number" "required" "min=0" "step=any"}}{{input .D.F "peak_price" (print "Price per kW of the highest demand in a month, " .D.Currency) "number" "min=0" "step=any"}}
+{{input .D.F "co2" "CO₂ per kWh, kg" "number" "min=0" "max=5" "step=any"}}</div>
+<p class="hint">Enter the full price with network charges and taxes that depend on the kWh. Take the CO₂ factor from your supplier or your national agency, for the same year.</p>
+<button type="submit">Save</button></form>
+{{if .D.T.ID}}
+<h2>Special price times</h2>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Time</th><th>Starts on</th><th class="num">{{.D.Currency}} per kWh</th><th></th></tr></thead><tbody>
+{{range .D.T.Bands}}<tr><td>{{.Name}}</td><td>{{.Hours}}</td><td>{{.DayText}}</td><td class="num">{{printf "%.4f" .Price}}</td><td><form method="post" action="/bands/{{.ID}}/delete" data-confirm="Remove this price time?">{{csrf $}}<button class="ghost small" type="submit">Remove</button></form></td></tr>
+{{else}}<tr><td colspan="5" class="empty">One price at all times.</td></tr>{{end}}</tbody></table></div>
+<form method="post" action="/tariffs/{{.D.T.ID}}/bands" class="card">{{csrf $}}<h2>Add a price time</h2>{{formerror .D.B}}
+<div class="form-grid">{{input .D.B "name" "Name" "text" "required" "maxlength=40" "placeholder=High tariff"}}{{input .D.B "price" (print "Price per kWh, " .D.Currency) "number" "required" "min=0" "step=any"}}</div>
+{{template "week" .D.Week}}
+<button type="submit">Add</button></form>
+{{if and (not .D.T.Current) (not .D.T.Past)}}<form method="post" action="/tariffs/{{.D.T.ID}}/delete" data-confirm="Delete this tariff?">{{csrf $}}<button class="danger" type="submit">Delete tariff</button></form>{{end}}
+{{end}}
+{{end}}

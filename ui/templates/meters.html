@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Meters</h1>{{if can $ "supervisor"}}<a class="button" href="/meters/new">Add meter</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, name or line" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Meter</th><th>Measures</th><th class="num">Factor</th><th class="num">Last reading</th><th>Read</th><th class="num">kW now</th><th>State</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/meters/{{.ID}}">{{.Label}}</a></td><td>{{.KindText}}{{if .Line}} {{.Line}}{{end}}</td><td class="num">{{num .Factor}}</td><td class="num">{{if and .Has (eq .Type "register")}}{{num .Last.V}}{{else}}–{{end}}</td><td>{{if .Has}}{{datetime .Last.At}}{{else}}never{{end}}</td><td class="num">{{if .HasKW}}{{num .KW}}{{else}}–{{end}}</td><td>{{template "mbadge" .}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No meters found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

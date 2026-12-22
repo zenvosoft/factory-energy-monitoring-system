@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$r := .D.R}}{{$t := $r.Total}}
+<div class="page-head"><h1>Lines and shifts</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "line" "Line" .D.Lines}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{if $t.Known}}{{num $t.KWh}}{{else}}–{{end}}</strong><span>kWh</span></div>
+<div class="stat"><strong>{{if $t.Known}}{{num $t.Cost}}{{else}}–{{end}}</strong><span>Cost, {{.D.Currency}}</span></div>
+<div class="stat"><strong>{{if $t.Known}}{{num $t.MeanKW}}{{else}}–{{end}}</strong><span>Mean kW</span></div>
+<div class="stat"><strong>{{if $t.Known}}{{num $t.CO2}}{{else}}–{{end}}</strong><span>kg CO₂</span></div>
+<div class="stat{{if and $t.Known (not $t.Complete)}} warn{{end}}"><strong>{{if $t.Known}}{{pct $t.Coverage}}{{else}}–{{end}}</strong><span>Time with readings</span></div>
+</div>
+{{if $t.Unpriced}}<p class="flash warning">{{num $t.Unpriced}} kWh were used before the first tariff and have no price. {{if can $ "supervisor"}}<a href="/tariffs">Tariffs</a>{{end}}</p>{{end}}
+{{if $r.Missing}}<p class="flash warning">Finished shifts with energy but without output: {{$r.Missing}}. Energy per unit is too high until it is entered. <a href="/output">Shift output</a></p>{{end}}
+{{if $r.Unread}}<p class="hint">No readings in this period: {{join $r.Unread ", "}}.</p>{{end}}
+{{if or $r.Lines $r.Shared $r.HasMain}}{{template "matrix" .D}}
+<p class="hint">Shift columns are in kWh. A shift belongs as a whole to the factory day on which it starts. kWh per unit = all energy of the line, also outside shifts, ÷ output. Cost = kWh × the price in force at that time, without the price for peak demand. “Gaps” means that readings are missing for a part of the time: this energy is not included. “Spread evenly” means that more than half of the energy comes from readings that lie far apart, so the split between shifts is an estimate.</p>
+{{else}}<p class="card empty">No meters to show.</p>{{end}}
+<div class="grid two">
+<section class="card"><h2>By factory day</h2>{{bars .D.Days}}</section>
+<section class="card"><h2>Who used it</h2>{{bars .D.Shares}}</section>
+<section class="card"><h2>By price</h2><div class="scroll"><table><thead><tr><th>Price time</th><th class="num">kWh</th><th class="num">Cost {{.D.Currency}}</th><th class="num">Mean price</th></tr></thead><tbody>
+{{range $r.Bands}}<tr><td>{{if .Label}}{{.Label}}{{else}}Before the first tariff{{end}}</td><td class="num">{{num .KWh}}</td><td class="num">{{num .Cost}}</td><td class="num">{{printf "%.4f" (.MeanPrice)}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No energy in this period.</td></tr>{{end}}</tbody></table></div></section>
+</div>
+{{end}}

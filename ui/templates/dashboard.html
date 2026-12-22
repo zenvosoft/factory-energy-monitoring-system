@@ -1,0 +1,32 @@
+{{define "content"}}
+{{$o := .D.O}}{{$t := .D.R.Total}}
+<div class="page-head"><h1>Today{{if $o.Settings.Site}}, {{$o.Settings.Site}}{{end}}</h1><span class="hint">{{if $o.Shift}}{{$o.Shift}} is working{{else}}No shift is working{{end}}. The factory day started on {{$o.Day.Format "Mon 2 Jan"}}.</span></div>
+{{if or (not $o.Lines) (not $o.Meters) (not $o.Shifts) (not $o.Tariffs)}}
+<section class="card"><h2>Start here</h2><ol class="steps">
+<li class="{{if $o.Lines}}done{{end}}"><a href="/lines">Lines</a> that should have their own energy account</li>
+<li class="{{if $o.Shifts}}done{{end}}">{{if can $ "supervisor"}}<a href="/shifts">Shifts</a>{{else}}Shifts{{end}} with their times and weekdays</li>
+<li class="{{if $o.Tariffs}}done{{end}}">{{if can $ "supervisor"}}<a href="/tariffs">Tariff</a>{{else}}Tariff{{end}} with the price of your supply contract</li>
+<li class="{{if $o.Meters}}done{{end}}"><a href="/meters">Meters</a>: the main supply, one or more for each line, and shared services</li>
+<li>Readings, by hand, from a file or through the API</li></ol></section>
+{{end}}
+<div id="now" data-refresh="60">
+{{range $o.Alerts}}<p class="flash {{if eq .Kind "bad"}}error{{else}}warning{{end}}">{{.Text}} {{if eq .Link "meter"}}<a href="/meters">Meters</a>{{else if eq .Link "peak"}}<a href="/peaks">Demand peaks</a>{{else}}<a href="/load">Load curve</a>{{end}}</p>{{end}}
+<div class="stats">
+<div class="stat"><strong>{{if $t.Known}}{{num $t.KWh}}{{else}}–{{end}}</strong><span>kWh since the day started</span></div>
+<div class="stat"><strong>{{if $t.Known}}{{num $t.Cost}}{{else}}–{{end}}</strong><span>Cost, {{.D.Currency}}</span></div>
+<div class="stat"><strong>{{if $o.HasNow}}{{num $o.NowKW}}{{else}}–{{end}}</strong><span>kW now, main supply</span></div>
+<div class="stat"><strong>{{if not $o.DemandAt.IsZero}}{{num $o.Demand}}{{else}}–{{end}}</strong><span>kW in the last {{$o.Settings.DemandMin}} min{{if $o.Settings.LimitKW}}, limit {{num $o.Settings.LimitKW}}{{end}}</span></div>
+<div class="stat"><strong>{{if $t.Known}}{{num $t.CO2}}{{else}}–{{end}}</strong><span>kg CO₂</span></div>
+</div>
+{{if $t.Unpriced}}<p class="flash warning">{{num $t.Unpriced}} kWh have no price, because no tariff covers this day.</p>{{end}}
+{{if .D.R.Lines}}<h2>By line and shift, kWh</h2>{{template "matrix" .D}}{{end}}
+</div>
+<div class="grid two">
+<section class="card"><h2>Last 14 days</h2>{{bars .D.Days}}<p class="hint">{{if .D.HasMain}}Main supply{{else}}Sum of all meters{{end}} by factory day. The last bar is still growing.</p></section>
+<section class="card"><h2>Used outside shifts, last {{.D.StandbyDays}} days</h2>
+{{if $o.Standby}}<div class="scroll"><table><thead><tr><th>Line</th><th class="num">kWh</th><th class="num">Mean kW</th><th class="num">Cost {{.D.Currency}}</th><th class="num">In a year</th></tr></thead><tbody>
+{{range $o.Standby}}<tr><td><a href="/load?source=l{{.Line.ID}}">{{.Line.Label}}</a></td><td class="num">{{num .Use.KWh}}</td><td class="num">{{num .Use.MeanKW}}</td><td class="num">{{num .Use.Cost}}</td><td class="num">{{num (.Yearly $.D.StandbyDays)}}</td></tr>{{end}}</tbody></table></div>
+<p class="hint">In a year = cost of these days ÷ {{.D.StandbyDays}} × 365. A line that nobody works on should be close to zero.</p>
+{{else}}<p class="empty">No energy was measured outside shifts.</p>{{end}}</section>
+</div>
+{{end}}

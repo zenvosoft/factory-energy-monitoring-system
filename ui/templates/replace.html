@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Meter change, {{.D.M.Label}}</h1><a href="/meters/{{.D.M.ID}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "at" "Time of the change" "datetime-local" "required"}}{{input .D.F "last" "Last value of the old meter (empty: not known)" "number" "min=0" "step=any"}}
+{{input .D.F "first" "First value of the new meter" "number" "required" "min=0" "step=any"}}{{input .D.F "factor" "Factor of the new meter" "number" "required" "min=0" "step=any"}}
+{{input .D.F "rollover" "New register starts again at (empty: never)" "number" "min=0" "step=any"}}{{input .D.F "note" "Reason and serial number" "text" "maxlength=200"}}</div>
+<p class="hint">Older readings keep the old factor. Without the last value of the old meter, the energy since its last reading stays unknown and is shown as a gap.</p>
+<button type="submit">Record the change</button></form>
+{{end}}

@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>Demand peaks, {{.D.Month.Format "January 2006"}}</h1><div class="actions"><a class="button ghost" href="{{.D.Previous}}">Month before</a>{{if .D.Next}}<a class="button ghost" href="{{.D.Next}}">Month after</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "month" "Any day of the month" "date"}}<button type="submit">Show</button></form>{{formerror .D.F}}
+{{if not $r.HasMain}}<p class="card empty">Demand is measured at the main supply. Add a meter of that kind first.</p>{{else}}
+<div class="stats">
+<div class="stat{{if and $r.Limit (gt $r.Highest $r.Limit)}} bad{{end}}"><strong>{{if $r.Peaks}}{{num $r.Highest}}{{else}}–{{end}}</strong><span>Highest demand, kW</span></div>
+<div class="stat"><strong>{{if $r.Limit}}{{num $r.Limit}}{{else}}–{{end}}</strong><span>Agreed demand, kW</span></div>
+<div class="stat{{if $r.Over}} bad{{end}}"><strong>{{if $r.Limit}}{{$r.Over}}{{else}}–{{end}}</strong><span>Times above it</span></div>
+<div class="stat"><strong>{{if and $r.Peaks $r.Tariff.PeakPrice}}{{num $r.Charge}}{{else}}–{{end}}</strong><span>Price of the peak, {{.D.Currency}}</span></div>
+<div class="stat"><strong>{{$r.Windows}} of {{$r.Asked}}</strong><span>Windows measured</span></div>
+</div>
+{{if $r.Peaks}}<div class="table-wrap"><table><thead><tr><th>Start</th><th>Shift</th><th class="num">Demand kW</th><th>Who used it, kW</th></tr></thead><tbody>
+{{range $r.Peaks}}<tr><td><a href="/load?date={{.At.Format "2006-01-02"}}&source=main">{{.At.Format "Mon 2 Jan 15:04"}}</a></td><td>{{.Shift}}</td><td class="num"><strong>{{num .KW}}</strong>{{if and $r.Limit (gt .KW $r.Limit)}} {{badge "bad" "Above limit"}}{{end}}</td><td>{{range $i, $p := .Parts}}{{if $i}}, {{end}}{{$p.Label}} <strong>{{num $p.KW}}</strong>{{else}}<span class="hint">no other meters</span>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No window of this month was measured completely. Demand needs readings of the main supply at least every few minutes.</p>{{end}}
+<p class="hint">Demand = energy of a window ÷ its length. A window lasts {{dur $r.Window}} and starts on the full hour. The table shows the ten highest, at most one per hour. Price of the peak = highest demand × price per kW in the tariff. The supplier's meter and contract decide what is billed.</p>{{end}}
+{{end}}

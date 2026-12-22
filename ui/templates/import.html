@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Import readings</h1><a href="/readings">Back</a></div>
+<form method="post" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="field"><label for="file">CSV file, up to 10 MB</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea .D.F "lines" "Or paste the lines"}}
+{{input .D.F "minutes" "Length of the intervals in minutes, only for the column kwh" "number" "min=1" "max=1440"}}
+<button type="submit">Import</button>
+<div class="hint"><p>The first line names the columns. Use <code>reading</code> for register values, or <code>kwh</code> for the energy of an interval that ends at <code>time</code>.</p>
+<pre>meter,time,reading
+M-L1,2026-12-21 06:00,48210
+M-L1,2026-12-21 14:00,48655</pre>
+<p>Without names, the columns are meter, time and reading. The separator may be a comma, semicolon or tab. With a semicolon or tab, 12,5 is read as 12.5. Times are local unless they have a time zone, such as 2026-12-21T06:00:00Z. 31.12.2026 06:00 also works. Lines that are already stored are skipped, so files may overlap. If one line is wrong, nothing is imported.</p></div></form>
+{{end}}

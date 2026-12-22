@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="page-head"><h1>Savings</h1>{{if can $ "operator"}}<a class="button" href="/measures/new">Add measure</a>{{end}}</div>
+<form method="get" class="filters">{{choose .D.F "state" "State" .D.States}}{{choose .D.F "line" "Line" .D.Lines}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{num .D.L.Open}}</strong><span>kWh a year expected from open measures</span></div>
+<div class="stat"><strong>{{num .D.L.OpenWin}}</strong><span>{{.D.Currency}} a year, for a cost of {{num .D.L.OpenCost}}</span></div>
+<div class="stat good"><strong>{{num .D.L.Found}}</strong><span>kWh a year measured after the work</span></div>
+<div class="stat{{if .D.L.Late}} bad{{end}}"><strong>{{.D.L.Late}}</strong><span>Late</span></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Measure</th><th>Line</th><th>State</th><th>Responsible</th><th>Finish by</th><th class="num">kWh a year</th><th class="num">{{.D.Currency}} a year</th><th class="num">Cost</th><th class="num">Payback, years</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/measures/{{.ID}}">{{.Title}}</a></td><td>{{if .Line}}{{.Line}}{{else}}Whole site{{end}}</td><td>{{template "mstate" .}}</td><td>{{.Owner}}</td><td>{{.Due}}{{if .Late}} {{badge "bad" "Late"}}{{end}}</td><td class="num">{{num .Yearly}}</td><td class="num">{{num .Value}}</td><td class="num">{{num .Cost}}</td><td class="num">{{if .Payback}}{{num .Payback}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No measures found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Money = kWh × {{printf "%.4f" .D.L.Price}} {{.D.Currency}}, the price of today's tariff outside special price times. Payback = cost ÷ yearly saving in money. Open measures come first, the shortest payback at the top.</p>
+{{end}}

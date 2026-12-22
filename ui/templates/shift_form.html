@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/shifts">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "name" "Name" "text" "required" "maxlength=40" "placeholder=Early shift"}}
+{{template "week" .D}}
+<p class="hint">Times are on a quarter of an hour. An end before the start is on the next day. Choose the weekdays on which the shift starts.</p>
+<div class="form-grid">{{input .D.F "from" "First day (empty: always)" "date"}}{{input .D.F "until" "Last day (empty: no end)" "date"}}</div>
+<button type="submit">Save</button></form>
+{{end}}

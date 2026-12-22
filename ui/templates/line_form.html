@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/lines">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}{{input .D.F "unit" "Unit of the output, such as pcs, kg or m" "text" "required" "maxlength=15"}}
+{{input .D.F "standby_kw" "Accepted load outside shifts, kW (0: not watched)" "number" "min=0" "step=any"}}</div>
+<p class="hint">When the line draws more than this while no shift works, the start page shows a warning.</p>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}

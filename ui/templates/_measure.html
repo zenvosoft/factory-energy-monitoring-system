@@ -1,0 +1,1 @@
+{{define "mstate"}}{{if eq .State "checked"}}{{badge "good" .StateText}}{{else if eq .State "done"}}{{badge "warn" .StateText}}{{else if eq .State "approved"}}{{badge "info" .StateText}}{{else}}{{badge "muted" .StateText}}{{end}}{{end}}
